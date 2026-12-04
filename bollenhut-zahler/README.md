@@ -32,7 +32,7 @@ In the terminal, go to the project folder and start it:
 
 ```cmd
 cd /d E:\dev-docker\src\waldradler\bollenhut-zahler
-docker compose up -d
+docker compose up
 ```
 
 (On Mac/Linux just `cd` to the folder without `/d`.)
