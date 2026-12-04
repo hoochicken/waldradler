@@ -14,7 +14,7 @@ docker compose down        # stop
 
 PHP 8.1+. Port 8030 is bound to 127.0.0.1 only. Geolocation needs a secure context: `localhost`
 works, a LAN IP over plain http does not. `.htaccess` files deny everything except `index.php` and
-the assets (config, src/, views/, data/, CLAUDE.md, docker-compose.yml return 403).
+the assets (config, src/, views/, data/, CLAUDE.md, README.md, docker-compose.yml return 403).
 
 ## Structure
 
