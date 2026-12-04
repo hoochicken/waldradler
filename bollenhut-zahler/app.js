@@ -1,6 +1,6 @@
 /**
  * WaldRadler-Zähler – frontend.
- * Click on a tile: play its sound, count up immediately, then ask for the
+ * Click on a tile: play one of its sounds (random), count up immediately, then ask for the
  * location (browser dialog) and store the click on the server – with
  * coordinates if allowed, without if not.
  */
@@ -11,13 +11,14 @@
     const GEO_OPTIONS = { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 };
 
     const statusEl = document.querySelector('[data-status]');
-    const tiles = new Map(); // area key => { button, totalEl, audio }
+    const tiles = new Map(); // area key => { button, totalEl, sounds, audio }
 
     document.querySelectorAll('[data-area]').forEach((button) => {
         tiles.set(button.dataset.area, {
             button,
             totalEl: button.querySelector('[data-total]'),
-            audio: new Audio(button.dataset.sound),
+            sounds: JSON.parse(button.dataset.sounds || '[]'),
+            audio: null, // currently / last played sound of this tile
         });
         button.addEventListener('click', () => onClick(button.dataset.area));
     });
@@ -31,7 +32,7 @@
 
     async function onClick(area) {
         const tile = tiles.get(area);
-        playSound(tile.audio);
+        playRandomSound(tile);
         showTotal(area, Number(tile.totalEl.textContent) + 1); // optimistic
 
         const geo = await getPosition();
@@ -45,9 +46,20 @@
         }
     }
 
-    function playSound(audio) {
-        audio.currentTime = 0;
-        audio.play().catch(() => { /* missing file or autoplay blocked – counting still works */ });
+    /** Stops the tile's running sound and plays a random one – not the same file twice in a row. */
+    function playRandomSound(tile) {
+        const choices = tile.sounds.length > 1
+            ? tile.sounds.filter((src) => src !== tile.audio?.dataset.src)
+            : tile.sounds;
+        if (choices.length === 0) {
+            return;
+        }
+
+        tile.audio?.pause();
+        const src = choices[Math.floor(Math.random() * choices.length)];
+        tile.audio = new Audio(src);
+        tile.audio.dataset.src = src;
+        tile.audio.play().catch(() => { /* broken file or autoplay blocked – counting still works */ });
     }
 
     /** Resolves with {lat, lng, accuracy} or null (declined, unavailable, timeout). */

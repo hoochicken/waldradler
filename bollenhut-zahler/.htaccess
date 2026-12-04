@@ -1,4 +1,7 @@
 Options -Indexes
-<Files "config.php">
+DirectoryIndex index.php
+
+# only index.php and the assets are public
+<FilesMatch "^(config\.php|CLAUDE\.md|docker-compose\.yml|\.gitignore)$">
     Require all denied
-</Files>
+</FilesMatch>

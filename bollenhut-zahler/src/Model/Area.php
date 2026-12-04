@@ -10,17 +10,10 @@ final class Area
     public function __construct(
         public readonly string $key,
         public readonly string $label,
+        public readonly string $image,
+        /** @var list<string> URL paths, one is played at random per click */
+        public readonly array $sounds,
         public readonly int $total,
     ) {
-    }
-
-    public function image(): string
-    {
-        return $this->key . '.png';
-    }
-
-    public function sound(): string
-    {
-        return $this->key . '.mp3';
     }
 }

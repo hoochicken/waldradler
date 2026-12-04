@@ -12,14 +12,16 @@ use App\Model\Area;
 use App\Model\Click;
 use App\Model\GeoPoint;
 use App\Repo\ClickRepo;
+use App\Repo\SoundRepo;
 use DateTimeImmutable;
 use InvalidArgumentException;
 
 final class CounterController
 {
-    /** @param array<string, string> $areas key => label */
+    /** @param array<string, array{label: string, image: string, sounds: string}> $areas */
     public function __construct(
         private readonly ClickRepo $repo,
+        private readonly SoundRepo $sounds,
         private readonly View $view,
         private readonly array $areas,
         private readonly string $title,
@@ -32,8 +34,14 @@ final class CounterController
         $totals = $this->repo->totals();
 
         $areas = [];
-        foreach ($this->areas as $key => $label) {
-            $areas[] = new Area($key, $label, $totals[$key]);
+        foreach ($this->areas as $key => $area) {
+            $areas[] = new Area(
+                $key,
+                $area['label'],
+                $area['image'],
+                $this->sounds->files($area['sounds']),
+                $totals[$key],
+            );
         }
 
         return Response::html($this->view->render('counter', [
@@ -82,7 +90,7 @@ final class CounterController
                 'geometry'   => ['type' => 'Point', 'coordinates' => [$click->geo->lng, $click->geo->lat]],
                 'properties' => [
                     'area'      => $click->area,
-                    'label'     => $this->areas[$click->area] ?? $click->area,
+                    'label'     => $this->areas[$click->area]['label'] ?? $click->area,
                     'timestamp' => $click->timestamp->format(DATE_ATOM),
                     'accuracy'  => $click->geo->accuracy,
                 ],

@@ -1,0 +1,12 @@
+# Local Apache + PHP for the WaldRadler-Zähler: http://localhost:8030
+services:
+  web:
+    image: php:8.3-apache
+    container_name: bollenhut-zahler
+    ports:
+      - "127.0.0.1:8030:80"   # only reachable from this machine
+    volumes:
+      - ./:/var/www/html      # mirrors the project folder live, no rebuild needed
+    environment:
+      TZ: Europe/Berlin
+    restart: unless-stopped

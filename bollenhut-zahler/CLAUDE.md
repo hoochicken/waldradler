@@ -1,30 +1,39 @@
 # WaldRadler-Zähler (bollenhut-zahler)
 
 Small personal web app: three clickable tiles (Bollenhut, Kuckucksuhr, Windrad) that count clicks,
-play a sound and store every click – with geolocation if the user allows it – in `data/clicks.json`.
+play a random sound from its folder and store every click – with geolocation if the user allows it – in `data/clicks.json`.
 Runs only locally; no external services, no frameworks, no Composer dependencies.
 
 ## Run
 
 ```bash
-php -S localhost:8000      # from this folder, then open http://localhost:8000
+docker compose up -d       # Apache + PHP 8.3, http://localhost:8030 (folder is bind-mounted live)
+docker compose down        # stop
+# without Docker: php -S localhost:8000  (ignores .htaccess)
 ```
 
-PHP 8.1+. Geolocation needs a secure context: `localhost` works, a LAN IP over plain http does not.
+PHP 8.1+. Port 8030 is bound to 127.0.0.1 only. Geolocation needs a secure context: `localhost`
+works, a LAN IP over plain http does not. `.htaccess` files deny everything except `index.php` and
+the assets (config, src/, views/, data/, CLAUDE.md, docker-compose.yml return 403).
 
 ## Structure
 
 ```
 index.php            single entry point (front controller), the only PHP file served
-config.php           title, timezone, data file, areas (key => label)
-style.css, app.js    frontend (vanilla JS)
-<area>.png/.mp3      image + sound per area, named after the area key (supplied by the user)
+config.php           title, timezone, data file, areas (key => label, image, sounds folder)
+docker-compose.yml   php:8.3-apache, project folder mounted to /var/www/html, port 8030
+app.js               frontend (vanilla JS)
+assets/css/          style.css
+assets/images/       one image per area (paths set in config.php)
+assets/audio/<area>/ one folder per area with several audio files (mp3/ogg/wav/m4a);
+                     on each click one of them is played at random (folders set in config.php)
 src/
   bootstrap.php      autoloader (App\ => src/) + e() escape helper
   Core/              mini framework: App (wiring, routes, error handling), Router,
                      Request, Response, View, HttpException
   Controller/        request handling – reads input, calls repos, returns a Response
-  Repo/              persistence (JSON file with flock) – the only place that touches data/
+  Repo/              file access: ClickRepo (data/clicks.json with flock, the only place
+                     that touches data/), SoundRepo (lists the files of a sound folder)
   Model/             plain data / display objects (Area, Click, GeoPoint), no I/O
 views/               PHP templates, layout.php wraps every page; output only, no logic
 data/clicks.json     created on first click; git-ignored (personal geo data)
@@ -69,6 +78,14 @@ migrating existing data: it is the user's long-term record.
   or logic in views.
 - Views escape all output with `e()`.
 - Wiring is manual in `App::router()` – no container, no magic.
-- New area: add it to `config.php` and drop `<key>.png` and `<key>.mp3` in the root. Nothing else.
+- Assets live under `assets/`: `css/`, `images/`, `audio/`. File names need not match the area key
+  (e.g. `coo-coo-clock.png` for `kuckucksuhr`): every area lists its `label`, `image` (file) and `sounds`
+  (folder), relative to the project root, in `config.php`. `SoundRepo` lists the folder's audio files
+  per page load, `Area` carries them to the view as a JSON `data-sounds` attribute, and `app.js` picks
+  one at random per click (never the same file twice in a row). Add or remove sounds by just
+  dropping files into the folder – no code or config change.
+- New area: add an entry (label, image, sounds) to `config.php` and drop the files into
+  `assets/images/` and a new folder in `assets/audio/`. Nothing else.
+  The area key is stored with every click – never rename an existing key.
 - Keep it simple: no frameworks, no build step, no external CDNs, no data leaving the machine.
 - UI texts are German; code and comments English.
