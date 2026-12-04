@@ -1,7 +1,7 @@
 # WaldRadler-Zähler (bollenhut-zahler)
 
 Small personal web app: three clickable tiles (Bollenhut, Kuckucksuhr, Windrad) that count clicks,
-play a random sound from its folder and store every click – with geolocation if the user allows it – in `data/clicks.json`.
+play a random sound from its folder and store every click – with geolocation if the user allows it – in `data/clicks.csv`.
 Runs only locally; no external services, no frameworks, no Composer dependencies.
 
 ## Run
@@ -32,11 +32,11 @@ src/
   Core/              mini framework: App (wiring, routes, error handling), Router,
                      Request, Response, View, HttpException
   Controller/        request handling – reads input, calls repos, returns a Response
-  Repo/              file access: ClickRepo (data/clicks.json with flock, the only place
+  Repo/              file access: ClickRepo (data/clicks.csv with flock, the only place
                      that touches data/), SoundRepo (lists the files of a sound folder)
   Model/             plain data / display objects (Area, Click, GeoPoint), no I/O
 views/               PHP templates, layout.php wraps every page; output only, no logic
-data/clicks.json     created on first click; git-ignored (personal geo data)
+data/clicks.csv      created on first click; git-ignored (personal geo data)
 ```
 
 ## Routes (`index.php?r=<name>`)
@@ -50,26 +50,25 @@ data/clicks.json     created on first click; git-ignored (personal geo data)
 
 Routes are registered in `src/Core/App.php`. Errors leave as JSON `{"error": "..."}`, thrown via `HttpException`.
 
-## Data format (`data/clicks.json`)
+## Data format (`data/clicks.csv`)
 
-```json
-{
-  "updated": "2026-12-04T20:15:00+01:00",
-  "areas": {
-    "bollenhut": {
-      "total": 1,
-      "clicks": [
-        { "area": "bollenhut", "timestamp": "2026-12-04T20:15:00+01:00",
-          "geo": { "lat": 48.0, "lng": 8.0, "accuracy": 12.5 } }
-      ]
-    }
-  }
-}
+Plain CSV, comma-separated, one header row, then one row per click, append-only:
+
+```csv
+timestamp,type,lat,lng,accuracy
+2026-12-04T20:15:00+01:00,bollenhut,48.05,8.2,12
+2026-12-04T20:16:10+01:00,windmill,,,
 ```
 
-One entry per click, grouped per area; `total` is rewritten on every click. `geo` is `null` when the
-location was declined or unavailable – the click still counts. Never change this format without
-migrating existing data: it is the user's long-term record.
+- `timestamp`: ISO 8601 with offset (Europe/Berlin).
+- `type`: the area key from `config.php` – `bollenhut`, `coocoo` or `windmill`.
+- `lat`, `lng`, `accuracy` (metres): empty when the location was declined or unavailable – the click
+  still counts.
+- Totals are not stored; they are the number of rows per `type` (`ClickRepo::totals()`).
+
+Rows are only ever appended, never rewritten. Never change the columns or rename a type without
+migrating existing rows: this file is the user's long-term record. (An older `data/clicks.json` from
+the first version may still exist; it is no longer read.)
 
 ## Conventions
 
@@ -79,7 +78,7 @@ migrating existing data: it is the user's long-term record.
 - Views escape all output with `e()`.
 - Wiring is manual in `App::router()` – no container, no magic.
 - Assets live under `assets/`: `css/`, `images/`, `audio/`. File names need not match the area key
-  (e.g. `coo-coo-clock.png` for `kuckucksuhr`): every area lists its `label`, `image` (file) and `sounds`
+  (e.g. `coo-coo-clock.png` for `coocoo`): every area lists its `label`, `image` (file) and `sounds`
   (folder), relative to the project root, in `config.php`. `SoundRepo` lists the folder's audio files
   per page load, `Area` carries them to the view as a JSON `data-sounds` attribute, and `app.js` picks
   one at random per click (never the same file twice in a row). Add or remove sounds by just

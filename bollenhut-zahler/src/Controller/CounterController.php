@@ -89,7 +89,7 @@ final class CounterController
                 'type'       => 'Feature',
                 'geometry'   => ['type' => 'Point', 'coordinates' => [$click->geo->lng, $click->geo->lat]],
                 'properties' => [
-                    'area'      => $click->area,
+                    'type'      => $click->area,
                     'label'     => $this->areas[$click->area]['label'] ?? $click->area,
                     'timestamp' => $click->timestamp->format(DATE_ATOM),
                     'accuracy'  => $click->geo->accuracy,

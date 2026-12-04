@@ -32,10 +32,4 @@ final class GeoPoint
 
         return new self((float) $data['lat'], (float) $data['lng'], is_numeric($accuracy) ? (float) $accuracy : null);
     }
-
-    /** @return array{lat: float, lng: float, accuracy: ?float} */
-    public function toArray(): array
-    {
-        return ['lat' => $this->lat, 'lng' => $this->lng, 'accuracy' => $this->accuracy];
-    }
 }

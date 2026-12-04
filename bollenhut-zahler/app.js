@@ -92,9 +92,9 @@
             : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) };
 
         const response = await fetch(`${ENDPOINT}?r=${encodeURIComponent(route)}`, options);
-        const data = await response.json().catch(() => ({}));
-        if (!response.ok) {
-            throw new Error(data.error || `HTTP ${response.status}`);
+        const data = await response.json().catch(() => null);
+        if (!response.ok || data === null || data.error) {
+            throw new Error(data?.error || `ungültige Serverantwort (HTTP ${response.status})`);
         }
         return data;
     }

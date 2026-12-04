@@ -4,6 +4,18 @@ A small personal web app with three clickable pictures – **Bollenhut**, **Kuck
 Every click plays a random sound, counts up and is saved, with your location if you allow it.
 Everything runs and stays on your own computer.
 
+## TL;DR
+
+Needs [Docker Desktop](https://www.docker.com/products/docker-desktop/) installed and running.
+
+| Step               | Command / action                                       |
+|--------------------|--------------------------------------------------------|
+| Check Docker       | `docker --version`                                     |
+| Go to the project  | `cd /d E:\dev-docker\src\waldradler\bollenhut-zahler` |
+| Start              | `docker compose up -d`                                 |
+| Open               | http://localhost:8030                                  |
+| Stop               | `docker compose down`                                  |
+
 ## 1. Install Docker
 
 The app runs in Docker, so you don't need to install PHP or a web server yourself.
@@ -64,7 +76,7 @@ The app also starts again on its own whenever Docker Desktop starts, until you s
 
 | What                    | Where                                                    |
 |-------------------------|----------------------------------------------------------|
-| Saved clicks and totals | `data/clicks.json` (created on the first click)          |
+| Saved clicks            | `data/clicks.csv` (created on the first click)           |
 | Pictures                | `assets/images/`                                         |
 | Sounds                  | `assets/audio/<folder>/` – one folder per picture        |
 | Title, pictures, sounds | `config.php`                                             |
@@ -73,7 +85,10 @@ The app also starts again on its own whenever Docker Desktop starts, until you s
   `assets/audio/` and reload the page. One of them is played at random per click.
 - **Map data:** http://localhost:8030/index.php?r=clicks returns all clicks that have a location as
   GeoJSON, ready for a map (e.g. Leaflet or QGIS).
-- **Backup:** copy `data/clicks.json`. It holds every click and is not stored anywhere else.
+- **Data:** `data/clicks.csv` has one row per click with the columns `timestamp`, `type`
+  (`bollenhut`, `coocoo`, `windmill`), `lat`, `lng` and `accuracy` (empty without location).
+  It opens in Excel or LibreOffice; the totals on the page are simply the rows per type.
+- **Backup:** copy `data/clicks.csv`. It holds every click and is not stored anywhere else.
 
 ## Troubleshooting
 
